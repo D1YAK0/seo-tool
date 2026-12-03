@@ -1,5 +1,7 @@
 ![SEO Checker](assets/seo-banner.svg)
 
+<p align="center"><img src="assets/seo-icon.svg" width="128" alt="SEO Checker icon"></p>
+
 # SEO Checker v1.0.0
 
 A small, zero-dependency, front-end SEO checker. Paste a page's HTML and get a
