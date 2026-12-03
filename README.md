@@ -48,9 +48,6 @@ score** — a number for non-HTML input would be meaningless.
 - `seo-tool.js` — the analyzer (`window.SeoTool.analyze(html)`,
   `window.SeoTool.version`)
 - `index.html` — the web UI (loads `seo-tool.js`)
-- `demo-standalone.html` — the same page with the JS inlined (one file,
-  shareable anywhere)
-- `samples/` — three test pages (tech-blog, recipe, product)
 - `assets/` — icon and banner (grayish-white glass)
 
 ## Known limitations
