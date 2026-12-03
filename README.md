@@ -7,7 +7,7 @@ plain-English report — right in the browser. Nothing leaves the browser.
 
 ## How to use
 
-1. Open `index.html` (or the standalone `demo-standalone.html`).
+1. Open `index.html`.
 2. Paste the full HTML source of a page (in your browser: right-click,
    **View Page Source**, then copy all) and click **Check SEO**.
 3. Or click **Load demo HTML** to try it with a built-in example page.
