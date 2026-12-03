@@ -1,3 +1,5 @@
+![SEO Checker](assets/seo-banner.svg)
+
 # SEO Checker v1.0.0
 
 A small, zero-dependency, front-end SEO checker. Paste a page's HTML and get a
