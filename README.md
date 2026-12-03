@@ -6,6 +6,8 @@
 
 <p align="center">Paste a page's HTML, get a 0–100 SEO score with findings. Zero dependencies, runs entirely in the browser.</p>
 
+<p align="center">The docs and UI are in English; the technical checks work on pages in any language, while the word-level metrics (keyword stemming, stop words, readability) are tuned for English.</p>
+
 <p align="center">
   <a href="https://d1yak0.github.io/seo-tool/"><strong>Explore the live demo »</strong></a>
 </p>
@@ -90,7 +92,7 @@ Within the download you'll find the following files:
 seo-tool/
 ├── seo-tool.js         # the analyzer (31 KB, 10 KB gzip)
 ├── index.html          # the web UI (GitHub Pages)
-├── README.md           # English docs
+├── README.md           # documentation
 ├── LICENSE             # MIT
 └── assets/
     ├── seo-icon.svg    # icon (1024×1024)
