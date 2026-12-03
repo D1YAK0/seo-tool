@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Checker — Check any page's HTML</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #2b3138; line-height: 1.55;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 520px at 18% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(178,192,210,.55), rgba(178,192,210,0) 60%),
+      linear-gradient(155deg, #f4f5f7 0%, #dfe2e6 48%, #c6c9cf 100%);
+    background-attachment: fixed;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin: 28px 0 32px; }
+  header h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; color: #23282e; }
+  header h1 span { color: #466e9e; }
+  header p { color: #5d646d; margin-top: 8px; font-size: 16px; }
+  .card {
+    background: rgba(255,255,255,.55);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 10px 34px rgba(70,76,86,.14), inset 0 1px 0 rgba(255,255,255,.8);
+    border-radius: 24px; padding: 26px; margin-bottom: 20px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 12px; color: #23282e; }
+  .card h2::before {
+    content: ""; display: inline-block; width: 5px; height: 20px;
+    background: #466e9e; border-radius: 3px; vertical-align: -3px; margin-right: 10px;
+  }
+  textarea {
+    width: 100%; min-height: 220px; resize: vertical;
+    border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 14px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px; color: #2b3138;
+    background: rgba(255,255,255,.62);
+    box-shadow: inset 0 2px 8px rgba(70,76,86,.08);
+  }
+  textarea:focus { outline: 2px solid #466e9e; outline-offset: 1px; }
+  .hint { color: #5d646d; font-size: 13px; margin-top: 8px; }
+  .empty-msg { color: #a63d2f; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .disclaimer { color: #7a818a; font-size: 13px; margin-top: 10px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; border: none;
+    padding: 12px 22px; border-radius: 999px;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #527ba8, #3f638c); color: #fff;
+    box-shadow: 0 4px 14px rgba(63,99,140,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #466e9e, #38597d); }
+  .btn-ghost {
+    background: rgba(255,255,255,.6); color: #2b3138;
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 2px 8px rgba(70,76,86,.08);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.8); }
+  .btn-ghost.copied { background: #2e7d5b; color: #fff; border-color: #2e7d5b; }
+  #results, #topFixesCard, #keywordsCard { display: none; }
+  .score-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .not-html-banner {
+    display: none; background: #a63d2f; color: #fff; border-radius: 14px;
+    padding: 14px 18px; font-weight: 700; margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(166,61,47,.3);
+  }
+  .not-html-banner small { display: block; font-weight: 400; margin-top: 4px; opacity: .92; }
+  .score-badge {
+    width: 112px; height: 112px; border-radius: 50%; flex: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800;
+    border: 3px solid rgba(255,255,255,.7);
+    box-shadow: 0 8px 22px rgba(70,76,86,.25), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .score-badge .num { font-size: 36px; line-height: 1; }
+  .score-badge .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: .9; }
+  .score-good { background: linear-gradient(160deg, #527ba8, #3a5c86); }
+  .score-ok { background: linear-gradient(160deg, #c08a2d, #a57522); }
+  .score-bad { background: linear-gradient(160deg, #a8442f, #8e3626); }
+  .verdict { font-size: 18px; font-weight: 700; color: #23282e; }
+  .verdict small { display: block; font-weight: 400; color: #5d646d; font-size: 14px; margin-top: 4px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .stat {
+    background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75);
+    border-radius: 14px; padding: 10px 14px; text-align: center; flex: 1; min-width: 96px;
+    box-shadow: 0 2px 8px rgba(70,76,86,.07);
+  }
+  .stat b { display: block; font-size: 20px; color: #23282e; }
+  .stat span { font-size: 12px; color: #5d646d; }
+  .fix-item { display: flex; gap: 12px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.7); }
+  .fix-item:last-child { border-bottom: none; }
+  .fix-item .rank {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(70,110,158,.15); color: #466e9e; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .fix-item .msg { font-weight: 600; }
+  .fix-item .fix { color: #5d646d; font-size: 14px; margin-top: 2px; }
+  .finding {
+    display: flex; gap: 12px; padding: 14px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.7);
+  }
+  .finding:last-child { border-bottom: none; }
+  .pill {
+    flex: none; align-self: flex-start; font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px;
+    padding: 4px 10px; border-radius: 999px; color: #fff; margin-top: 2px;
+  }
+  .pill-pass { background: #2e7d5b; }
+  .pill-warning { background: #b07d2a; }
+  .pill-error { background: #a63d2f; }
+  .pill-info { background: #6b7280; }
+  .finding .msg { font-weight: 600; }
+  .finding .fix { color: #5d646d; font-size: 14px; margin-top: 2px; }
+  .finding .check-name { font-size: 12px; color: #8a919a; text-transform: uppercase; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.7); font-size: 14px; }
+  th { color: #5d646d; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .suggested { margin-top: 14px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+  .suggested b { color: #466e9e; }
+  .steps { list-style: none; }
+  .steps li { display: flex; gap: 12px; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.7); }
+  .steps li:last-child { border-bottom: none; }
+  .steps .rank {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(70,110,158,.15); color: #466e9e; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .steps .msg { font-weight: 600; }
+  .steps .msg small { display: block; font-weight: 400; color: #5d646d; font-size: 14px; margin-top: 2px; }
+  .howto-note { margin-top: 14px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75); border-radius: 14px; padding: 12px 16px; font-size: 14px; color: #5d646d; }
+  .howto-note b { color: #466e9e; }
+  footer { text-align: center; color: #7a818a; font-size: 13px; margin-top: 32px; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 30px; }
+    .card { padding: 18px; border-radius: 20px; }
+    .stat { min-width: 44%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SEO <span>Checker</span></h1>
+    <p>Paste a page's HTML, get a plain-English SEO report — right in your browser.</p>
+  </header>
+
+  <section class="card">
+    <h2>Page HTML</h2>
+    <textarea id="input" placeholder="&lt;!DOCTYPE html&gt;&#10;&lt;html&gt;... paste the full HTML of a page here ..."></textarea>
+    <p class="hint">Nothing leaves your browser — the check runs entirely on this page. (Fetching a live URL needs a server, so this version works with pasted HTML.)</p>
+    <div class="btn-row">
+      <button class="btn-primary" id="checkBtn" type="button">Check SEO</button>
+      <button class="btn-ghost" id="demoBtn" type="button">Load demo HTML</button>
+      <button class="btn-ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+    <p class="empty-msg" id="emptyMsg" style="display:none;">Paste some HTML first, then click Check SEO.</p>
+  </section>
+
+  <section class="card" id="topFixesCard">
+    <h2>Top fixes</h2>
+    <div id="topFixes"></div>
+  </section>
+
+  <section class="card" id="results">
+    <h2>Report</h2>
+    <div class="not-html-banner" id="notHtmlBanner">This input does not look like HTML, so no score is shown.<small>Paste the full page source (in your browser: right-click, View Page Source, then copy all) and check again.</small></div>
+    <div class="score-row">
+      <div class="score-badge" id="scoreBadge"><span class="num" id="scoreNum">–</span><span class="lbl">/ 100</span></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <p class="disclaimer">Technical checklist only — not a Google ranking prediction.</p>
+    <div class="stats">
+      <div class="stat"><b id="statWords">0</b><span>words</span></div>
+      <div class="stat"><b id="statHeadings">0</b><span>headings</span></div>
+      <div class="stat"><b id="statImages">0</b><span>images</span></div>
+      <div class="stat"><b id="statLinks">0</b><span>links</span></div>
+      <div class="stat"><b id="statAlt">–</b><span>alt coverage</span></div>
+      <div class="stat"><b id="statInternal">0</b><span>internal links</span></div>
+      <div class="stat"><b id="statExternal">0</b><span>external links</span></div>
+      <div class="stat"><b id="statOther">0</b><span>other links</span></div>
+      <div class="stat"><b id="statReadability">–</b><span>readability</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="copyBtn" type="button">Copy report</button>
+    </div>
+    <div id="findings" style="margin-top:16px;"></div>
+  </section>
+
+  <section class="card" id="keywordsCard">
+    <h2>Top keywords</h2>
+    <table>
+      <thead><tr><th>#</th><th>Keyword</th><th>Count</th><th>Density</th></tr></thead>
+      <tbody id="keywordRows"></tbody>
+    </table>
+    <div class="suggested" id="suggestedLine"></div>
+  </section>
+
+  <section class="card">
+    <h2>How to use</h2>
+    <ol class="steps">
+      <li><span class="rank">1</span><div class="msg">Get your page's HTML.<small>In your browser: right-click &rarr; View Page Source &rarr; select all and copy. Or click &ldquo;Load demo HTML&rdquo; to try it with a sample.</small></div></li>
+      <li><span class="rank">2</span><div class="msg">Paste the HTML into the box and click &ldquo;Check SEO&rdquo;.</div></li>
+      <li><span class="rank">3</span><div class="msg">Read the score (0&ndash;100) and the verdict, then the findings list.<small>Errors first, then warnings, then info.</small></div></li>
+      <li><span class="rank">4</span><div class="msg">Start with the &ldquo;Top fixes&rdquo;.<small>Those move the score most.</small></div></li>
+      <li><span class="rank">5</span><div class="msg">Use &ldquo;Copy report&rdquo; to save or share the results.</div></li>
+    </ol>
+    <div class="howto-note"><b>Good to know:</b> the score is a technical checklist only — not a Google ranking prediction. This version works with pasted HTML only (no URL fetch yet). Labels: 90+ Technically excellent, 80&ndash;89 Good, 60&ndash;79 Needs work, below 60 Poor. A page with no visible text scores at most 30.</div>
+  </section>
+
+  <footer>SEO Checker v1.0.0 — a small front-end tool. Technical checklist only, not a ranking prediction. Score: 100 minus 5 per error, 2 per warning, and a thin-content penalty of up to 40 points for pages under 150 words, smaller for longer pages. Pages with no visible text score at most 30. Labels: 90+ Technically excellent, 80–89 Good, 60–79 Needs work, below 60 Poor.</footer>
+</div>
+
+<script src="seo-tool.js"></script>
+<script>
+(function () {
+  'use strict';
+  var input = document.getElementById('input');
+  var results = document.getElementById('results');
+  var topFixesCard = document.getElementById('topFixesCard');
+  var keywordsCard = document.getElementById('keywordsCard');
+  var copyBtn = document.getElementById('copyBtn');
+  var lastReport = null;
+
+  var DEMO_HTML = [
+    '<!DOCTYPE html>',
+    '<html>',
+    '<head>',
+    '  <title>The Best Coffee Shop in Town for Fresh Coffee and Great Espresso Drinks Every Single Day</title>',
+    '</head>',
+    '<body>',
+    '  <h1>Welcome to Our Coffee Shop</h1>',
+    '  <h1>Fresh Coffee Every Morning</h1>',
+    '  <h3>Our Story</h3>',
+    '  <p>We serve fresh coffee every morning. Our coffee is roasted in small batches and our coffee shop is warm and friendly. Come and taste the best coffee in town.</p>',
+    '  <h2></h2>',
+    '  <h2>Menu</h2>',
+    '  <p>Espresso, latte, cappuccino and cold brew coffee. Our baristas love coffee and they make every cup with care.</p>',
+    '  <img src="beans.jpg">',
+    '  <img src="cup.jpg" alt="">',
+    '  <img src="shop.jpg" alt="Our coffee shop interior">',
+    '  <p><a href="">Read more</a> or <a>visit us</a> or <a href="/menu">see the menu</a>.</p>',
+    '</body>',
+    '</html>'
+  ].join('\n');
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function verdictFor(score) {
+    if (score >= 90) return ['Technically excellent', 'This page passes the technical checks in this report.'];
+    if (score >= 80) return ['Good.', 'Solid page — fix the warnings below to do even better.'];
+    if (score >= 60) return ['Needs work.', 'Several SEO problems are holding this page back.'];
+    return ['Poor.', 'This page needs major SEO work — start with the top fixes.'];
+  }
+
+  function runCheck() {
+    var html = input.value;
+    var emptyMsg = document.getElementById('emptyMsg');
+    if (!html.trim()) {
+      emptyMsg.style.display = 'block';
+      input.focus();
+      return;
+    }
+    emptyMsg.style.display = 'none';
+    var r = window.SeoTool.analyze(html);
+    lastReport = r;
+    results.style.display = 'block';
+    keywordsCard.style.display = 'block';
+
+    var badge = document.getElementById('scoreBadge');
+    var banner = document.getElementById('notHtmlBanner');
+    if (r.notHtml) {
+      /* The input is not HTML: the checks below do not apply, so no score
+         is shown — a number here would look like a real page score. */
+      banner.style.display = 'block';
+      badge.className = 'score-badge score-bad';
+      document.getElementById('scoreNum').textContent = '—';
+      document.getElementById('verdict').innerHTML = esc('Not a page.') + '<small>' + esc('This input does not look like HTML, so the score is not meaningful. Paste the full page source and check again.') + '</small>';
+    } else {
+      banner.style.display = 'none';
+      badge.className = 'score-badge ' + (r.score >= 80 ? 'score-good' : r.score >= 60 ? 'score-ok' : 'score-bad');
+      document.getElementById('scoreNum').textContent = r.score;
+      var v = verdictFor(r.score);
+      document.getElementById('verdict').innerHTML = esc(v[0]) + '<small>' + esc(v[1]) + '</small>';
+    }
+
+    document.getElementById('statWords').textContent = r.wordCount;
+    document.getElementById('statHeadings').textContent = r.headingCount;
+    document.getElementById('statImages').textContent = r.imageCount;
+    document.getElementById('statLinks').textContent = r.linkCount;
+    document.getElementById('statAlt').textContent = r.altCoverage === null ? '–' : r.altCoverage + '%';
+    document.getElementById('statInternal').textContent = r.internalLinks;
+    document.getElementById('statExternal').textContent = r.externalLinks;
+    document.getElementById('statOther').textContent = r.otherLinks;
+    document.getElementById('statReadability').textContent = r.readability ? r.readability.score : '–';
+
+    /* Top fixes: errors first, then warnings, each with its one-line fix. */
+    var order = { error: 0, warning: 1, info: 2, pass: 3 };
+    var problems = r.findings.filter(function (f) { return f.severity === 'error' || f.severity === 'warning'; })
+      .sort(function (a, b) { return order[a.severity] - order[b.severity]; });
+    if (problems.length) {
+      topFixesCard.style.display = 'block';
+      document.getElementById('topFixes').innerHTML = problems.map(function (f, i) {
+        return '<div class="fix-item"><span class="rank">' + (i + 1) + '</span>' +
+          '<div><div class="msg">' + esc(f.message) + '</div>' +
+          '<div class="fix">' + esc(f.fix) + '</div></div></div>';
+      }).join('');
+    } else {
+      topFixesCard.style.display = 'none';
+    }
+
+    var sorted = r.findings.slice().sort(function (a, b) { return order[a.severity] - order[b.severity]; });
+    var label = { pass: 'Pass', warning: 'Warning', error: 'Fail', info: 'Info' };
+    document.getElementById('findings').innerHTML = sorted.map(function (f) {
+      return '<div class="finding"><span class="pill pill-' + f.severity + '">' + label[f.severity] + '</span>' +
+        '<div><div class="check-name">' + esc(f.check) + '</div>' +
+        '<div class="msg">' + esc(f.message) + '</div>' +
+        '<div class="fix">' + esc(f.fix) + '</div></div></div>';
+    }).join('');
+
+    var rows = r.keywords.map(function (k, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(k.word) + '</td><td>' + k.count + '</td><td>' + k.density.toFixed(2) + '%</td></tr>';
+    }).join('');
+    document.getElementById('keywordRows').innerHTML = rows || '<tr><td colspan="4">Not enough text to find keywords.</td></tr>';
+
+    var sug = document.getElementById('suggestedLine');
+    if (r.suggested.length) {
+      sug.innerHTML = '<b>Suggested keywords:</b> ' + esc(r.suggested.join(', ')) +
+        ' — these words are in your title or H1 but barely appear in the body text. Use them more in the content.';
+    } else {
+      sug.innerHTML = '<b>Suggested keywords:</b> none — the words in your title and H1 already appear in the body text.';
+    }
+    copyBtn.textContent = 'Copy report';
+    copyBtn.classList.remove('copied');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buildReportText(r) {
+    var lines = [];
+    lines.push('SEO Checker v1.0.0 report');
+    lines.push(r.notHtml ? 'Score: — (not a page — the input is not HTML, so no score is meaningful)' : 'Score: ' + r.score + ' / 100');
+    lines.push('Technical checklist only — not a Google ranking prediction.');
+    lines.push('Words: ' + r.wordCount + ' | Headings: ' + r.headingCount + ' | Images: ' + r.imageCount +
+      ' (alt ' + (r.altCoverage === null ? 'n/a' : r.altCoverage + '%') + ') | Links: ' + r.linkCount +
+      ' (' + r.internalLinks + ' internal, ' + r.externalLinks + ' external)' +
+      (r.readability ? ' | Readability (Flesch): ' + r.readability.score + ' (' + r.readability.label + ')' : ''));
+    lines.push('');
+    var order = { error: 0, warning: 1, info: 2, pass: 3 };
+    var problems = r.findings.filter(function (f) { return f.severity === 'error' || f.severity === 'warning'; })
+      .sort(function (a, b) { return order[a.severity] - order[b.severity]; });
+    lines.push('Top fixes:');
+    if (problems.length) {
+      problems.forEach(function (f, i) {
+        lines.push((i + 1) + '. [' + (f.severity === 'error' ? 'FAIL' : 'WARNING') + '] ' + f.check + ' — ' + f.message + ' Fix: ' + f.fix);
+      });
+    } else {
+      lines.push('None — no errors or warnings found.');
+    }
+    lines.push('');
+    lines.push('Top keywords:');
+    if (r.keywords.length) {
+      r.keywords.forEach(function (k, i) {
+        lines.push((i + 1) + '. ' + k.word + ' — ' + k.count + 'x (' + k.density.toFixed(2) + '%)');
+      });
+    } else {
+      lines.push('None.');
+    }
+    if (r.suggested.length) {
+      lines.push('');
+      lines.push('Suggested keywords: ' + r.suggested.join(', '));
+    }
+    return lines.join('\n');
+  }
+
+  function copyReport() {
+    if (!lastReport) return;
+    var text = buildReportText(lastReport);
+    function done() {
+      copyBtn.textContent = 'Copied!';
+      copyBtn.classList.add('copied');
+      setTimeout(function () {
+        copyBtn.textContent = 'Copy report';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* clipboard unavailable */ }
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('checkBtn').addEventListener('click', runCheck);
+  document.getElementById('demoBtn').addEventListener('click', function () {
+    input.value = DEMO_HTML;
+    runCheck();
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    input.value = '';
+    document.getElementById('emptyMsg').style.display = 'none';
+    results.style.display = 'none';
+    topFixesCard.style.display = 'none';
+    keywordsCard.style.display = 'none';
+    lastReport = null;
+    input.focus();
+  });
+  copyBtn.addEventListener('click', copyReport);
+
+  // Auto-run the demo when opened with #demo (used for testing).
+  if (window.location.hash === '#demo') {
+    input.value = DEMO_HTML;
+    runCheck();
+  }
+})();
+</script>
+</body>
+</html>

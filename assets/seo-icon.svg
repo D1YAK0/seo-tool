@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- SEO Checker icon v2 — pronounced liquid-glass tile like the other
+       GitHub library logos (page-guard / toastlet / compare-slider),
+       in the tool's grayish-white palette: light gray gradient,
+       slate-blue accent #466e9e, ink #23282e -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f3f5"/>
+      <stop offset=".5" stop-color="#d9dde1"/>
+      <stop offset="1" stop-color="#b4bac2"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".34"/>
+      <stop offset=".45" stop-color="#a8c0d6" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#466e9e" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#dfe4e9" stop-opacity=".85"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#466e9e" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#466e9e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#2c3540" flood-opacity=".30"/>
+    </filter>
+    <filter id="txtShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#23282e" flood-opacity=".35"/>
+    </filter>
+    <clipPath id="tileClip">
+      <rect x="96" y="96" width="832" height="832" rx="208"/>
+    </clipPath>
+    <clipPath id="lensClip">
+      <circle cx="500" cy="400" r="168"/>
+    </clipPath>
+  </defs>
+
+  <!-- backdrop: light gray with soft white + slate-blue blobs -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <ellipse cx="180" cy="110" rx="380" ry="210" fill="#ffffff" opacity=".55"/>
+  <ellipse cx="880" cy="930" rx="400" ry="230" fill="#8fa9c4" opacity=".5"/>
+  <ellipse cx="930" cy="140" rx="220" ry="150" fill="#ffffff" opacity=".35"/>
+
+  <!-- liquid glass tile (filtered: refraction wobble on the edges) -->
+  <g filter="url(#liquid)">
+    <rect x="96" y="96" width="832" height="832" rx="208" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".65" stroke-width="3"/>
+    <g clip-path="url(#tileClip)">
+      <ellipse cx="512" cy="110" rx="560" ry="180" fill="url(#shine)"/>
+      <rect x="-60" y="300" width="200" height="820" fill="#ffffff" opacity=".14" transform="rotate(24 40 710)"/>
+      <!-- bright top rim -->
+      <path d="M 300 100 A 208 208 0 0 1 724 100" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- slate-blue glow behind the mark -->
+  <ellipse cx="512" cy="420" rx="330" ry="290" fill="url(#glow)"/>
+
+  <!-- magnifier with bar chart in the lens -->
+  <g filter="url(#soft)">
+    <circle cx="500" cy="400" r="168" fill="url(#lens)" stroke="#466e9e" stroke-width="30"/>
+    <g clip-path="url(#lensClip)">
+      <rect x="408" y="442" width="46" height="96" rx="9" fill="#9db8d2"/>
+      <rect x="472" y="398" width="46" height="140" rx="9" fill="#6b93bd"/>
+      <rect x="536" y="350" width="46" height="188" rx="9" fill="#466e9e"/>
+    </g>
+    <line x1="622" y1="522" x2="742" y2="642" stroke="#466e9e" stroke-width="42" stroke-linecap="round"/>
+  </g>
+
+  <!-- wordmark: SEO in slate-blue, Checker in ink, white halo so it reads anywhere -->
+  <text x="512" y="884" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="88" font-weight="800" letter-spacing="1" fill="#23282e" stroke="#ffffff" stroke-width="12" stroke-opacity=".9" paint-order="stroke" filter="url(#txtShadow)"><tspan fill="#466e9e">SEO</tspan> Checker</text>
+</svg>
